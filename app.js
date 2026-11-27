@@ -31,25 +31,27 @@ const routine = {
     ['Вечер', 'Ужин в своём уголке', 'После ужина прибираем комнату, отправляем хозяину фото и оставляем гостю время для отдыха.']
   ]
 };
+
 const $ = selector => document.querySelector(selector);
-const search = $('#stay-search'), arrival = $('#arrival'), departure = $('#departure');
-const tour = $('#booking'), itinerary = $('#itinerary');
+const arrival = $('#arrival'), departure = $('#departure'), guestSelect = $('#guests');
+const page = document.body.dataset.page;
+const room = rooms.find(r => page === 'room-' + r.id);
+const parameters = new URLSearchParams(location.search);
 const day = 86400000;
-const money = new Intl.NumberFormat('ru-RU', {style: 'currency', currency: 'RUB', maximumFractionDigits: 0});
-const formatDate = new Intl.DateTimeFormat('ru-RU', {day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});
-const now = new Date();
-const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
-const iso = time => new Date(time).toISOString().slice(0, 10);
-arrival.min = iso(today);
-arrival.value = iso(today + day);
-departure.value = iso(today + 4 * day);
-let selected;
-let activePet;
-const packed = new Set();
-function query() {
-  return {pet: search.elements.pet.value, guests: Number($('#guests').value),
-    nights: Math.round((departure.valueAsNumber - arrival.valueAsNumber) / day)};
+const money = new Intl.NumberFormat('ru-RU', {style:'currency',currency:'RUB',maximumFractionDigits:0});
+const formatDate = new Intl.DateTimeFormat('ru-RU', {dateStyle:'long',timeZone:'UTC'});
+const today = new Date();
+const midnight = Date.UTC(today.getFullYear(),today.getMonth(),today.getDate());
+const iso = t => new Date(t).toISOString().slice(0,10);
+function saved(key, fallback) {
+  try {return JSON.parse(sessionStorage.getItem('hvoya:'+key)) ?? fallback;} catch {return fallback;}
 }
+function save(key,value) {
+  try {sessionStorage.setItem('hvoya:'+key,JSON.stringify(value));} catch {}
+}
+const previous = saved('stay',{});
+let pet = room?.pet || parameters.get('pet') || previous.pet;
+pet = pet === 'cat' ? 'cat' : 'dog';
 const forms = new Intl.PluralRules('ru');
 const nightForms = {one:'ночь', few:'ночи', many:'ночей', other:'ночи'};
 function nightsText(nights) { return nights + ' ' + nightForms[forms.select(nights)]; }
@@ -57,11 +59,6 @@ function guestText(pet, guests) {
   return pet === 'dog' ? (guests === 1 ? 'Одна собака' : 'Две собаки') : (guests === 1 ? 'Одна кошка' : 'Две кошки');
 }
 function cost(room, guests, nights) { return (room.rate + (guests - 1) * room.supplement) * nights; }
-function priceLine(room) {
-  const {guests, nights} = query();
-  const extra = guests === 2 ? ' + ' + money.format(room.supplement) + ' за второго гостя' : '';
-  return '<span>' + money.format(room.rate) + ' за ночь' + extra + '</span><strong>' + money.format(cost(room, guests, nights)) + ' <small>за ' + nightsText(nights) + '</small></strong>';
-}
 function specs(room) {
   const sharing = room.capacity === 1 ? 'Один гость' : 'До двух из одной семьи';
   return [['Площадь',room.area],['Окно',room.window],['Размещение',sharing],['В комнате',room.feature],['Второй питомец',room.capacity===1 ? 'Отдельный номер' : '+' + money.format(room.supplement) + ' за ночь']]
@@ -71,79 +68,87 @@ function listFor(pet) {
   return ['Ветеринарный паспорт', 'Привычный корм на весь срок', 'Любимая вещь с запахом дома',
     pet === 'dog' ? 'Поводок и привычная амуниция' : 'Переноска для дороги'];
 }
-function displayRoutine(pet) {
-  if (activePet === pet) return;
-  activePet = pet;
-  $('.day-title p').textContent = pet === 'dog' ? 'День собаки в саду и в своей комнате. Время прогулок и кормления подберём под привычки гостя.' : 'День кошки в тихом крыле. Чередуем игры и отдых в привычном для гостя ритме.';
-  $('.timeline').innerHTML = routine[pet].map(([when,title,body])=>`<div><small>${when}</small><div><h3>${title}</h3><p>${body}</p></div></div>`).join('');
-  $('#packing-list').innerHTML = '<legend class="sr-only">Памятка к заезду</legend>' + listFor(pet).map(item=>`<label><input type="checkbox" value="${item}" ${packed.has(item)?'checked':''}><span>${item}</span></label>`).join('');
+
+function stay() {
+  const guests = Number(guestSelect.value);
+  const nights = (departure.valueAsNumber-arrival.valueAsNumber)/day;
+  return {pet, guests, nights, arrival:arrival.value, departure:departure.value};
 }
-$('#packing-list').addEventListener('change', ({target})=>{
-  if (target.checked) packed.add(target.value); else packed.delete(target.value);
-});
-function update() {
-  const {pet, guests, nights} = query();
-  displayRoutine(pet);
-  const valid = search.checkValidity() && nights > 0;
-  const matches = rooms.filter(room=>room.pet === pet && room.capacity >= guests);
-  $('#matches').textContent = valid ? guestText(pet, guests) + ' · ' + nightsText(nights) : 'Укажите даты поездки. Выезд должен быть позже заезда.';
-  $('#room-list').innerHTML = valid ? matches.map(room=>`
-    <article class="room">
-      <div class="room-photo"><img src="assets/${room.id}.webp" alt="Интерьер номера «${room.name}»"><span>${room.pet==='cat'?'Для кошек':'Для собак'}</span></div>
-      <h3>${room.name}</h3><div class="room-price">${priceLine(room)}</div><p>${room.description}</p><dl class="specs">${specs(room)}</dl><button class="button green" data-room="${room.id}">Осмотреть номер</button>
-    </article>`).join('') : '';
+function price(room,trip) {
+  const additional = trip.guests===2?' + '+money.format(room.supplement)+' за второго гостя':'';
+  return '<span>'+money.format(room.rate)+' за ночь'+additional+'</span><strong>'+money.format(cost(room,trip.guests,trip.nights))+' <small>за '+nightsText(trip.nights)+'</small></strong>';
 }
-function syncDeparture(adjust) {
-  departure.min = arrival.value ? iso(arrival.valueAsNumber + day) : iso(today + day);
-  if (adjust && departure.value && departure.value < departure.min) departure.value = departure.min;
+function updateStay() {
+  const trip=stay();
+  const valid = arrival.validity.valid && departure.validity.valid && trip.nights>0;
+  if(valid) save('stay',trip);
+  if(room) {
+    $('#trip-price').innerHTML=valid?price(room,trip):'Проверьте даты поездки.';
+    return;
+  }
+  const matches=rooms.filter(r=>r.pet===pet && r.capacity>=trip.guests);
+  $('#matches').textContent=valid?guestText(pet,trip.guests)+' · '+nightsText(trip.nights):'Выезд должен быть позже заезда.';
+  const url=new URLSearchParams({pet,guests:trip.guests,arrival:trip.arrival,departure:trip.departure});
+  $('#room-list').innerHTML=valid?matches.map(r=>`<article class="room"><a class="room-photo" href="room-${r.id}.html?${url}"><img src="assets/${r.id}.webp" alt="${r.name}"><span>${r.pet==='cat'?'Для кошек':'Для собак'}</span></a><h3>${r.name}</h3><div class="room-price">${price(r,trip)}</div><p>${r.description}</p><dl class="specs">${specs(r)}</dl><a class="button green" data-room="${r.id}" href="room-${r.id}.html?${url}">Осмотреть номер</a></article>`).join(''):'';
 }
-search.addEventListener('input',event=>{ if(event.target === arrival) syncDeparture(true); update(); });
-search.addEventListener('submit',event=>{event.preventDefault();update();$('#rooms').scrollIntoView();$('#room-list [data-room]')?.focus({preventScroll:true});});
-function view(index) {
-  const filename = selected.id + (index ? '-' + index : '') + '.webp';
-  $('#tour-photo').src = 'assets/' + filename;
-  $('#tour-photo').alt = selected.name + ' — ' + selected.views[index];
-  $('#view-caption').textContent = selected.views[index];
-  document.querySelectorAll('[data-view]').forEach((button,i)=>button.setAttribute('aria-pressed', i === index));
+function validDate(value,min) {
+  if(typeof value!=='string' || !/^\d{4}-\d{2}-\d{2}$/.test(value) || value<min) return false;
+  const t=Date.parse(value);
+  return Number.isFinite(t) && iso(t)===value;
 }
-$('#room-list').addEventListener('click', event=>{
-  const choice = event.target.closest('[data-room]');
-  if (!choice || !search.reportValidity()) return;
-  selected = rooms.find(room=>room.id === choice.dataset.room);
-  $('#room-name').textContent = selected.name;
-  $('#room-desc').textContent = selected.description;
-  $('#room-specs').innerHTML = specs(selected);
-  $('#trip-price').innerHTML = '<span>' + formatDate.format(arrival.valueAsDate) + ' — ' + formatDate.format(departure.valueAsDate) + '</span>' + priceLine(selected);
-  $('#tour-views').innerHTML = selected.views.map((name,i)=>`<button type="button" data-view="${i}">${name}</button>`).join('');
-  view(0);
-  tour.showModal();
-});
-$('#tour-views').addEventListener('click', event=>{
-  const button = event.target.closest('[data-view]');
-  if (button) view(Number(button.dataset.view));
-});
-$('#make-plan').addEventListener('click',()=>{
-  const {pet,guests,nights}=query();
-  $('#recap').innerHTML = `<h3>${selected.name}</h3><p>${guestText(pet,guests)} · ${formatDate.format(arrival.valueAsDate)} — ${formatDate.format(departure.valueAsDate)}</p>
-    <div class="trip-price">${priceLine(selected)}</div><h4>С собой в поездку</h4><ul>${listFor(pet).map(item=>'<li>'+item+'</li>').join('')}</ul>`;
-  tour.close();itinerary.showModal();
-});
-function returnToSearch() {
-  this.closest('dialog').close();
-  arrival.focus();
-}
-document.querySelectorAll('[data-edit]').forEach(button=>button.addEventListener('click',returnToSearch));
-function closeDialog(modal) {
-  modal.close();
-  $('#room-list [data-room="'+selected.id+'"]')?.focus({preventScroll:true});
-}
-for (const modal of [tour,itinerary]) {
-  modal.querySelector('.close').addEventListener('click',()=>closeDialog(modal));
-  modal.addEventListener('click',event=>{
-    const rect = modal.getBoundingClientRect();
-    if (event.target === modal && (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom)) closeDialog(modal);
+if(arrival) {
+  const inputDate=parameters.get('arrival')||previous.arrival;
+  const outputDate=parameters.get('departure')||previous.departure;
+  arrival.min=iso(midnight);
+  arrival.value=validDate(inputDate,arrival.min)?inputDate:iso(midnight+day);
+  departure.min=iso(arrival.valueAsNumber+day);
+  departure.value=validDate(outputDate,departure.min)?outputDate:iso(arrival.valueAsNumber+3*day);
+  guestSelect.value=(Number(parameters.get('guests')||previous.guests)===2 && room?.capacity!==1)?'2':'1';
+  const form=arrival.form;
+  if(form.elements.pet) form.elements.pet.value=pet;
+  form.addEventListener('input',({target})=>{
+    if(target.name==='pet') pet=target.value;
+    if(target===arrival && arrival.value) {
+      departure.min=iso(arrival.valueAsNumber+day);
+      if(departure.value && departure.value<departure.min) departure.value=departure.min;
+    }
+    updateStay();
   });
+  form.addEventListener('submit',event=>{
+    event.preventDefault();
+    if(!room){$('#rooms').scrollIntoView();$('#room-list [data-room]')?.focus({preventScroll:true});return;}
+    const trip=stay();
+    $('#recap').innerHTML=`<h3>${room.name}</h3><p>${guestText(pet,trip.guests)} · ${formatDate.format(arrival.valueAsDate)} — ${formatDate.format(departure.valueAsDate)}</p><div class="trip-price">${price(room,trip)}</div><ul>${listFor(pet).map(v=>'<li>'+v+'</li>').join('')}</ul>`;
+    $('#itinerary').showModal();
+  });
+  updateStay();
 }
-$('#finish-plan').addEventListener('click',()=>closeDialog(itinerary));
-syncDeparture(false);
-update();
+if(room) {
+  document.querySelectorAll('[data-view]').forEach(button=>button.addEventListener('click',()=>{
+    const n=Number(button.dataset.view);
+    $('#tour-photo').src='assets/'+room.id+(n?'-'+n:'')+'.webp';
+    $('#tour-photo').alt=room.name+' — '+room.views[n];
+    $('#view-caption').textContent=room.views[n];
+    document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b===button));
+  }));
+  $('#itinerary .close').addEventListener('click',()=>$('#itinerary').close());
+}
+const packing=$('#packing-list'),schedule=$('#schedule');
+if(packing || schedule) {
+  const stored=saved('packing',[]);
+  const checked=new Set(Array.isArray(stored)?stored:[]);
+  function renderPet(){
+    document.querySelectorAll('[data-pet]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.pet===pet));
+    if(schedule) {
+      $('#day-photo').src='assets/'+(pet==='cat'?'catplay':'walk')+'.webp';
+      $('#day-photo').alt=pet==='cat'?'Игра у окна в кошачьем крыле':'Прогулка по сосновой тропинке';
+      schedule.innerHTML=routine[pet].map(([when,h,p])=>`<article><small>${when}</small><h3>${h}</h3><p>${p}</p></article>`).join('');
+    }
+    if(packing) {
+      packing.innerHTML='<legend class="sr-only">Вещи к заезду</legend>'+listFor(pet).map(item=>`<label><input type="checkbox" value="${item}" ${checked.has(item)?'checked':''}><span>${item}</span></label>`).join('');
+    }
+  }
+  document.querySelectorAll('[data-pet]').forEach(b=>b.addEventListener('click',()=>{pet=b.dataset.pet;renderPet();}));
+  packing?.addEventListener('change',({target})=>{if(target.checked)checked.add(target.value);else checked.delete(target.value);save('packing',[...checked]);});
+  renderPet();
+}
