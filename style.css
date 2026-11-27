@@ -15,3 +15,41 @@ dialog{border:0;border-radius:12px;padding:38px;max-width:min(500px,92vw);width:
 @media(max-width:850px){header nav{display:none}.section-head{align-items:start;flex-direction:column;gap:12px}.room-grid{gap:15px}.room-foot{gap:8px}.room-foot button{padding:7px 12px}.amenities span{font-size:.8rem}.day-inner,.faq{gap:5%}}
 @media(max-width:650px){.hero{min-height:660px;height:90svh;max-height:800px;background-position:85% 0;background-size:auto 78%;background-repeat:no-repeat;background-color:#172118}.hero:before{background:linear-gradient(0deg,#172118 22%,#172118ed 34%,#17211850 66%,#1526190a 85%,#10211785)}header{padding:14px 0;gap:12px}.brand{font-size:41px}.brand .icon{width:32px;height:32px}.outline{font-size:.8rem;padding:9px 14px}.hero-copy{margin-top:auto;margin-bottom:0;padding:16px 0 24px}h1{font-size:clamp(4.5rem,15.2vw,6.3rem);margin:11px 0 12px}.hero-copy p{max-width:345px;font-size:1rem}.hero-copy .button{margin-top:18px}.hero-foot{padding-bottom:14px}.hero-foot span:last-child{display:none}.eyebrow{font-size:.69rem}.amenities .wrap{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:16px 0;align-items:start}.amenities span{font-size:.76rem;flex-direction:column;gap:5px;text-align:center;line-height:1.4}.amenities .icon{width:20px;height:20px}.section,.day{padding-block:56px}.room-grid,.day-inner,.faq{grid-template-columns:1fr;gap:34px}.section-head{margin:10px 0 24px}.room-photo{aspect-ratio:1.4}.room p{min-height:0}.room h3{margin-top:14px}.room-foot{margin-top:12px;padding-top:10px}.timeline>div{grid-template-columns:47px 1fr;gap:8px}.faq{gap:0}footer .wrap{flex-wrap:wrap}footer .wrap>span{order:3;flex-basis:100%}dialog{padding:28px 20px}.dates{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){*,*::before{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+/* Stay planning and room tours */
+.sr-only {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.stay-search {display:grid;grid-template-columns:auto minmax(130px,1.1fr) repeat(2,minmax(130px,1fr)) auto;align-items:end;gap:18px;background:#e8ebdf;padding:24px;border:1px solid #c8ceba;border-radius:9px}
+.stay-search fieldset,#packing-list {border:0;margin:0;padding:0;min-width:0}
+.stay-search legend {font-size:.88rem;font-weight:600;padding:0;margin-bottom:7px}
+.pet-switch {display:flex;border:1px solid var(--border);border-radius:6px;background:var(--paper);overflow:hidden}
+.pet-switch label {position:relative;cursor:pointer}.pet-switch input {position:absolute;opacity:0;width:1px}
+.pet-switch span {display:block;padding:12px 13px}.pet-switch input:checked+span {background:var(--green);color:white}
+.pet-switch input:focus-visible+span {outline:2px solid #df972e;outline-offset:-4px}
+.stay-search select,.stay-search input[type=date] {height:47px}.stay-search .button {min-height:47px;padding:10px 18px}
+.found {display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:36px 0 18px}
+.found h3 {font-size:2.25rem}.found p {font-size:.88rem}
+.trip .room-grid {grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:26px}
+.trip .room:only-child {max-width:710px}
+.room-photo {aspect-ratio:1.9}
+.specs {display:grid;grid-template-columns:1fr 1fr;gap:12px 17px;border-block:1px solid var(--border);padding:14px 0;margin:15px 0}
+.specs dt {font-size:.78rem;color:#546551}.specs dd {font-weight:650;font-size:.93rem;margin:2px 0 0}
+.room-price,.trip-price {display:grid;gap:3px}.room-price>span,.trip-price>span {font-size:.86rem;color:#4f6252}
+.room-price strong,.trip-price strong {font-size:1.5rem}.room-price small,.trip-price small {font-size:.88rem;font-weight:500}
+.room .button {margin-top:14px;padding:10px 20px}
+.packing {display:grid;grid-template-columns:.9fr 1.1fr;gap:9%;align-items:start;padding-block:60px;border-bottom:1px solid var(--border)}
+.packing h2 {margin-top:12px}.packing label {display:flex;align-items:center;gap:12px;font-weight:500;padding:9px 0}
+.packing input {width:19px;height:19px;accent-color:var(--green);flex-shrink:0}.packing input:checked+span {text-decoration:line-through;color:#647160}
+#booking {width:min(900px,94vw);max-width:none;padding:0}.tour-layout {display:grid;grid-template-columns:1.05fr 1fr}
+.tour-side {background:#e6e8da;padding:20px;align-content:center}.tour-side figure {margin:0;position:relative}
+.tour-side figure img {display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:5px}
+.tour-side figcaption {position:absolute;bottom:12px;left:12px;padding:4px 11px;border-radius:99px;background:var(--paper);font-size:.8rem}
+#tour-views {display:flex;gap:5px;flex-wrap:wrap;margin-top:12px}#tour-views button {background:transparent;color:var(--green);font-weight:650;border:1px solid #92a08e;border-radius:99px;padding:6px 10px;font-size:.79rem}
+#tour-views [aria-pressed=true] {background:var(--green);color:white;border-color:var(--green)}
+.tour-info {padding:36px 24px 22px}.tour-info h2 {margin-bottom:13px}.tour-info>p {font-size:.95rem}
+#booking>.close,#itinerary>.close {background:var(--paper);border:1px solid var(--border);border-radius:50%;z-index:1}
+button.inline {display:block;background:none;font-size:.84rem;text-decoration:underline;text-underline-offset:3px;padding:10px 0}
+#recap h3 {font-size:2.5rem}#recap p {margin:8px 0 15px}#recap h4 {margin:20px 0 3px}#recap ul {padding-left:19px;margin:6px 0}
+@media(max-width:1050px){.stay-search {grid-template-columns:repeat(2,minmax(0,1fr))}.stay-search .button {justify-self:start}.pet-switch label {flex:1;text-align:center}}
+@media(max-width:700px){.tour-layout,.packing {grid-template-columns:1fr}.tour-side {padding:14px}.tour-side figure img {aspect-ratio:1.6}.tour-info {padding:20px}.tour-info h2 {font-size:2.7rem;margin:9px 0}.packing {gap:22px;padding-block:45px}.trip .room-grid {grid-template-columns:1fr}.stay-search {padding:16px;gap:12px}.stay-search .button {grid-column:1/-1;width:100%}.found {display:block}.found p {margin-top:8px}.pet-switch span {padding:13px 5px}.room-photo {aspect-ratio:1.55}.tour-info .note {font-size:.8rem}}
+@media(max-width:370px){.stay-search {padding:10px;gap:10px 7px}.stay-search input,.stay-search select {padding:6px;font-size:.8rem}}
+.room .room-price{margin:10px 0}.room .room-price>strong{grid-row:1}.room .specs{margin-bottom:0}
