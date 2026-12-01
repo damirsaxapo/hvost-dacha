@@ -1,26 +1,25 @@
-<!doctype html><html lang="ru">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<!DOCTYPE html>
+<html lang="ru">
+<head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/>
 <title>Номера — Хвоя
-</title><meta name="description" content="Сравните условия и стоимость комнат для собак и кошек за выбранные даты."><meta property="og:title" content="Номера — Хвоя"><meta property="og:description" content="Сравните условия и стоимость комнат для собак и кошек за выбранные даты."><meta property="og:image" content="https://damirsaxapo.github.io/hvost-dacha/assets/hero.webp"><link rel="icon" href="assets/mark.svg"><link rel="stylesheet" href="style.css?v=3">
-<script src="app.js?v=3" defer>
+</title><meta content="Сравните условия и стоимость комнат для собак и кошек за выбранные даты." name="description"/><meta content="Номера — Хвоя" property="og:title"/><meta content="Сравните условия и стоимость комнат для собак и кошек за выбранные даты." property="og:description"/><meta content="https://damirsaxapo.github.io/hvost-dacha/assets/hero.webp" property="og:image"/><link href="assets/mark.svg" rel="icon"/><link href="style.css?v=4" rel="stylesheet"/>
+<script defer="" src="app.js?v=4">
 </script>
 </head>
-<body id="top" data-page="rooms"><a class="skip" href="#main">К содержанию</a>
-<header class="site-header"><div class="wrap mast"><a class="brand" href="index.html" aria-label="Хвоя, в начало"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 3-4 6h2.3L2 15h5v5h2v-5h5L9.7 9H12zM17 5l-3 5h1.7L13 14h3v5h2v-5h4l-3-4h1.7z"/></svg><span>Хвоя</span></a>
-<nav aria-label="Разделы"><a href="rooms.html" aria-current="page">Номера</a><a href="estate.html">Территория</a><a href="life.html">Жизнь в отеле</a><a href="arrival.html">Перед заездом</a>
-</nav><div class="mast-actions"><details class="mobile-nav"><summary>Меню</summary><div><a href="rooms.html" aria-current="page">Номера</a><a href="estate.html">Территория</a><a href="life.html">Жизнь в отеле</a><a href="arrival.html">Перед заездом</a></div></details><a class="outline" href="rooms.html">Подобрать номер</a></div></div>
+<body data-page="rooms" id="top"><a class="skip" href="#main">К содержанию</a>
+<header class="site-header"><div class="wrap mast"><a aria-label="Хвоя, в начало" class="brand" href="index.html"><svg aria-hidden="true" class="brand-tree" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" viewbox="0 0 42 46"><path d="M21 2v41M21 4c-2 5-6 10-10 13l8-2M22 5c2 5 5 9 10 13l-9-3M20 14c-3 6-7 11-13 15l11-3M23 16c3 5 7 11 13 14l-11-3M20 25c-4 6-10 11-16 14l15-3M23 26c4 6 9 11 15 14l-14-4M13 44l8-2 8 2"></path></svg><span>Хвоя</span></a>
+<nav aria-label="Разделы"><a aria-current="page" href="rooms.html">Номера</a><a href="estate.html">Территория</a><a href="life.html">Жизнь в отеле</a><a href="arrival.html">Перед заездом</a>
+</nav><div class="mast-actions"><details class="mobile-nav"><summary>Меню</summary><div><a aria-current="page" href="rooms.html">Номера</a><a href="estate.html">Территория</a><a href="life.html">Жизнь в отеле</a><a href="arrival.html">Перед заездом</a></div></details><a class="outline" href="rooms.html">Подобрать номер</a></div></div>
 </header>
-<main id="main"><div class="wrap crumbs"><a href="index.html">Главная</a><span>/</span><span>Номера</span></div><div class="wrap page-intro"><h1>Подобрать <em>номер</em></h1><p>Выберите питомца, число гостей и даты. В карточке каждой подходящей комнаты появится цена за весь срок.</p></div>
+<main id="main"><div class="wrap crumbs"><a href="index.html">Главная</a><span>/</span><span>Номера</span></div><div class="wrap page-intro journal-intro"><h1>Подобрать <em>номер</em></h1><p>Выберите питомца, число гостей и даты. В карточке каждой подходящей комнаты появится цена за весь срок.</p><img alt="Окно номера с видом на сосны" class="booking-still" src="assets/terrace-2.webp"/></div>
 <section class="wrap trip page-section">
-<form id="stay-search" class="stay-search">
-
-<fieldset><legend>Питомец</legend><div class="pet-switch"><label><input type="radio" name="pet" value="dog" checked><span>Собака</span></label><label><input type="radio" name="pet" value="cat"><span>Кошка</span></label></div>
+<form class="stay-search" id="stay-search">
+<fieldset><legend>Питомец</legend><div class="pet-switch"><label><input checked="" name="pet" type="radio" value="dog"/><span>Собака</span></label><label><input name="pet" type="radio" value="cat"/><span>Кошка</span></label></div>
 </fieldset>
-    <label>Гостей<select id="guests"><option value="1">Один</option><option value="2">Двое из одной семьи</option></select></label>
-    <label>Заезд<input id="arrival" type="date" required></label><label>Выезд<input id="departure" type="date" required></label>
-    <button class="button green">Показать номера</button>
-
-</form><div id="rooms" class="found"><h2>Подходящие комнаты</h2><p id="matches" role="status"></p></div><div class="room-grid" id="room-list"></div>
+<label>Гостей<select id="guests"><option value="1">Один</option><option value="2">Двое из одной семьи</option></select></label>
+<label>Заезд<input id="arrival" required="" type="date"/></label><label>Выезд<input id="departure" required="" type="date"/></label>
+<button class="button green">Показать номера</button>
+</form><div class="found" id="rooms"><h2>Подходящие комнаты</h2><p id="matches" role="status"></p></div><div class="room-grid" id="room-list"></div>
 </section>
 <section class="wrap chapter"><h2>Из чего складывается стоимость</h2><div class="notes-grid">
 <article><h3>Проживание</h3><p>Считаем по ночам. С понедельника до четверга — три ночи. Цена включает комнату, уборку, кормление по вашему графику и ежедневную весточку.</p>
@@ -31,6 +30,6 @@
 </article></div>
 </section>
 </main>
-<footer class="site-footer"><div class="wrap"><div><a class="brand" href="index.html" aria-label="Хвоя, в начало"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 3-4 6h2.3L2 15h5v5h2v-5h5L9.7 9H12zM17 5l-3 5h1.7L13 14h3v5h2v-5h4l-3-4h1.7z"/></svg><span>Хвоя</span></a><p>Загородный отель для собак и кошек</p></div><div class="footer-nav"><a href="rooms.html" aria-current="page">Номера</a><a href="estate.html">Территория</a><a href="life.html">Жизнь в отеле</a><a href="arrival.html">Перед заездом</a></div><small>Демонстрационный проект</small></div>
+<footer class="site-footer"><div class="wrap"><div><a aria-label="Хвоя, в начало" class="brand" href="index.html"><svg aria-hidden="true" class="brand-tree" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" viewbox="0 0 42 46"><path d="M21 2v41M21 4c-2 5-6 10-10 13l8-2M22 5c2 5 5 9 10 13l-9-3M20 14c-3 6-7 11-13 15l11-3M23 16c3 5 7 11 13 14l-11-3M20 25c-4 6-10 11-16 14l15-3M23 26c4 6 9 11 15 14l-14-4M13 44l8-2 8 2"></path></svg><span>Хвоя</span></a><p>Загородный отель для собак и кошек</p></div><div class="footer-nav"><a aria-current="page" href="rooms.html">Номера</a><a href="estate.html">Территория</a><a href="life.html">Жизнь в отеле</a><a href="arrival.html">Перед заездом</a></div><small>Демонстрационный проект</small></div>
 </footer>
 </body></html>

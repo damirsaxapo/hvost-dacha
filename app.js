@@ -123,16 +123,6 @@ if(arrival) {
   });
   updateStay();
 }
-if(room) {
-  document.querySelectorAll('[data-view]').forEach(button=>button.addEventListener('click',()=>{
-    const n=Number(button.dataset.view);
-    $('#tour-photo').src='assets/'+room.id+(n?'-'+n:'')+'.webp';
-    $('#tour-photo').alt=room.name+' — '+room.views[n];
-    $('#view-caption').textContent=room.views[n];
-    document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b===button));
-  }));
-  $('#itinerary .close').addEventListener('click',()=>$('#itinerary').close());
-}
 const packing=$('#packing-list'),schedule=$('#schedule');
 if(packing || schedule) {
   const stored=saved('packing',[]);
@@ -151,4 +141,149 @@ if(packing || schedule) {
   document.querySelectorAll('[data-pet]').forEach(b=>b.addEventListener('click',()=>{pet=b.dataset.pet;renderPet();}));
   packing?.addEventListener('change',({target})=>{if(target.checked)checked.add(target.value);else checked.delete(target.value);save('packing',[...checked]);});
   renderPet();
+}
+
+// View controls are shared by the inline gallery, enlarged photographs and cover.
+const gentleMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const motionCurve = 'cubic-bezier(.23,1,.32,1)';
+const wrapIndex = (index, length) => (index + length) % length;
+
+function bindSwipe(element, change, allowed = () => true) {
+  let start;
+  element.addEventListener('pointerdown', event => {
+    start = event.isPrimary && event.button === 0 && allowed() ? {id:event.pointerId, x:event.clientX, y:event.clientY} : null;
+  });
+  element.addEventListener('pointercancel', () => { start = null; });
+  element.addEventListener('pointerup', event => {
+    if (!start || event.pointerId !== start.id) return;
+    const dx = event.clientX - start.x, dy = event.clientY - start.y;
+    start = null;
+    if (Math.abs(dx) >= 45 && Math.abs(dx) > Math.abs(dy) * 1.4 && allowed()) change(dx < 0 ? 1 : -1);
+  });
+  element.addEventListener('dragstart', event => event.preventDefault());
+}
+
+function bindSteps(container, change) {
+  container.querySelectorAll('[data-step]').forEach(button => {
+    button.addEventListener('click', () => change(Number(button.dataset.step)));
+  });
+}
+
+const album = $('.cover-album');
+if (album) {
+  const photos = Array.from(album.querySelectorAll('.album-photo'));
+  const labels = ['На веранде', 'В кошачьем крыле', 'На лесной тропе'];
+  let current = 0;
+  const show = direction => {
+    current = wrapIndex(current + direction, photos.length);
+    photos.forEach((photo, i) => {photo.dataset.active = String(i === current); photo.setAttribute('aria-hidden',i !== current);});
+    $('#album-caption').textContent = labels[current];
+  };
+  show(0);
+  bindSwipe($('.album-window'), show);
+  bindSteps(album, show);
+}
+
+const stops = Array.from(document.querySelectorAll('.estate-stop'));
+if (stops.length) {
+  const images = document.querySelectorAll('[data-scene]');
+  const links = document.querySelectorAll('[data-stop-link]');
+  let active = -1;
+  let frame = 0;
+  function paintRoute() {
+    frame = 0;
+    const readingLine = innerHeight * .57;
+    let index = 0;
+    for (let i=1; i<stops.length; i++) {
+      if (stops[i].getBoundingClientRect().top <= readingLine) index = i;
+    }
+    if (index === active) return;
+    active = index;
+    images.forEach((img, i) => { img.dataset.active = String(i === index); });
+    links.forEach((link, i) => i === index ? link.setAttribute('aria-current','location') : link.removeAttribute('aria-current'));
+  }
+  const schedule = () => {if (!frame) frame = requestAnimationFrame(paintRoute);};
+  addEventListener('scroll', schedule, {passive:true});
+  addEventListener('resize', schedule);
+  paintRoute();
+}
+
+if (room) {
+  const buttons = Array.from(document.querySelectorAll('[data-view]'));
+  const lightbox = $('.lightbox');
+  const enlarged = $('#lightbox-photo');
+  const stage = $('.lightbox-stage');
+  const zoom = $('.lightbox-zoom');
+  let current = 0, magnified = false, drag = null;
+  let origin = {x:50, y:50};
+
+  function setOrigin(x, y) {
+    origin.x = Math.min(100, Math.max(0, x));
+    origin.y = Math.min(100, Math.max(0, y));
+    enlarged.style.transformOrigin = origin.x + '% ' + origin.y + '%';
+  }
+  function setZoom(on) {
+    magnified = on;
+    drag = null;
+    setOrigin(50,50);
+    stage.dataset.zoom = String(on);
+    zoom.setAttribute('aria-pressed',String(on));
+    zoom.textContent = on ? 'Уменьшить' : 'Приблизить';
+  }
+  function updateLarge() {
+    enlarged.src = $('#tour-photo').src;
+    enlarged.alt = $('#tour-photo').alt;
+    $('#lightbox-caption').textContent = room.name + ' · ' + room.views[current];
+  }
+  function show(n, animate = true) {
+    const next = wrapIndex(n,buttons.length);
+    const changed = current !== next;
+    current = next;
+    const photo = $('#tour-photo');
+    photo.src = 'assets/'+room.id+(next?'-'+next:'')+'.webp';
+    photo.alt = room.name + ' — ' + room.views[next];
+    $('#view-caption').textContent = room.views[next];
+    buttons.forEach((button,i)=>button.setAttribute('aria-pressed',String(i===next)));
+    setZoom(false);
+    if(lightbox.open) updateLarge();
+    if(changed && animate && !gentleMotion.matches){
+      const target = lightbox.open ? enlarged : photo;
+      target.getAnimations().forEach(animation=>animation.cancel());
+      target.animate([{opacity:.42,transform:'scale(1.055)'},{opacity:1,transform:'scale(1)'}], {duration:280,easing:motionCurve});
+    }
+  }
+  buttons.forEach((button,i)=>button.addEventListener('click',event=>show(i,event.detail!==0)));
+  const advance = d => show(current+d);
+  $('.expand-photo').addEventListener('click',()=>{
+    updateLarge();setZoom(false);lightbox.showModal();
+  });
+  $('.lightbox-close').addEventListener('click',()=>lightbox.close());
+  lightbox.addEventListener('close',()=>setZoom(false));
+  zoom.addEventListener('click',()=>setZoom(!magnified));
+  bindSteps(lightbox,advance);
+  bindSwipe(stage,advance,()=>!magnified);
+  bindSwipe($('.big-room'),advance);
+  stage.addEventListener('pointerdown',event=>{
+    if(!magnified || !event.isPrimary || event.button!==0) return;
+    drag={id:event.pointerId,x:event.clientX,y:event.clientY,originX:origin.x,originY:origin.y};
+    stage.setPointerCapture(event.pointerId);
+  });
+  stage.addEventListener('pointermove',event=>{
+    if(!drag || drag.id!==event.pointerId)return;
+    const rect=stage.getBoundingClientRect();
+    setOrigin(drag.originX-(event.clientX-drag.x)*100/rect.width,drag.originY-(event.clientY-drag.y)*100/rect.height);
+  });
+  for (const evt of ['pointerup','pointercancel','lostpointercapture']) stage.addEventListener(evt,()=>{drag=null;});
+  lightbox.addEventListener('keydown',event=>{
+    if(event.key==='ArrowRight' || event.key==='ArrowLeft'){
+      event.preventDefault();
+      const direction=event.key==='ArrowRight'?1:-1;
+      if(magnified) setOrigin(origin.x+direction*15,origin.y);
+      else show(current+direction,false);
+    }
+    if(magnified && (event.key==='ArrowUp'||event.key==='ArrowDown')){
+      event.preventDefault();setOrigin(origin.x,origin.y+(event.key==='ArrowDown'?15:-15));
+    }
+  });
+  $('#itinerary .close').addEventListener('click',()=>$('#itinerary').close());
 }
